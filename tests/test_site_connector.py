@@ -14,6 +14,7 @@ from universal_connection_service.site_connector import (
     SitePermission,
     check_site_registration,
     draft_from_har,
+    load_bundled_site_connector,
     load_site_connector,
     main,
 )
@@ -273,3 +274,31 @@ def test_works_through_the_normal_execution_service_once_trusted():
     registration.set_status("trusted", approval_id="approved-by-owner")
     result = asyncio.run(service.execute(request, context()))
     assert result.status == "success" and result.audit_id and result.data["evidence"] == "observed"
+
+
+def test_client_name_is_sent_and_cannot_pretend_to_be_a_browser():
+    built, calls = connector({"items": []}, source=draft(user_agent="site-external-client"))
+    assert run(built).status == "success"
+    assert calls[0].headers["user-agent"] == "site-external-client"
+    for name in ("Mozilla/5.0", "Googlebot", "a\r\nCookie: x"):
+        with pytest.raises(ValueError):
+            draft(user_agent=name)
+
+
+TLV = "e83f763b-b7d7-479e-b172-ae981ddc6de5"
+
+
+def test_bundled_flight_board_is_off_and_reads_only_its_own_dataset(monkeypatch):
+    monkeypatch.delenv(ENABLED_ENV, raising=False)
+    calls = []
+    built = load_bundled_site_connector(
+        "tlv-flights", transport=httpx.MockTransport(lambda r: calls.append(r)), min_interval_seconds=0
+    )
+    good = {"query": {"resource_id": TLV, "limit": 5}}
+    assert run(built, good, "tlv-flights.board.read").error.code == "SITE_CONNECTOR_DISABLED"
+    monkeypatch.setenv(ENABLED_ENV, "tlv-flights")
+    for query in ({"resource_id": "another", "limit": 5}, {"resource_id": TLV, "limit": 100000}, {"resource_id": TLV}):
+        assert run(built, {"query": query}, "tlv-flights.board.read").error.code == "INVALID_INPUT"
+    assert calls == []
+    with pytest.raises(ValueError):
+        load_bundled_site_connector("../secrets")
