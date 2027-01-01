@@ -1,0 +1,382 @@
+{
+  "serviceId": "tlv-flights",
+  "name": "Ben Gurion flight board (data.gov.il)",
+  "version": "1.0.0",
+  "baseUrl": "https://data.gov.il",
+  "permission": {
+    "basis": "terms_allow",
+    "reference": "data.gov.il dataset flydata, license other-open; home page API examples ask programs to send datagov-external-client. Read 2027-01-01",
+    "confirmedBy": "Claude, at the owner's request",
+    "confirmedOn": "2027-01-01",
+    "expiresOn": "2027-12-31"
+  },
+  "userAgent": "datagov-external-client",
+  "openapi": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "Ben Gurion flight board (data.gov.il)",
+      "version": "1.0.0"
+    },
+    "paths": {
+      "/api/3/action/datastore_search": {
+        "get": {
+          "operationId": "tlv-flights.board.read",
+          "x-ucs-capability": "tlv-flights.board.read",
+          "summary": "Ben Gurion arrivals and departures of the last and next few days, as published by the Israel Airports Authority. Not a price or seat search.",
+          "parameters": [
+            {
+              "name": "resource_id",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "enum": [
+                  "e83f763b-b7d7-479e-b172-ae981ddc6de5"
+                ]
+              }
+            },
+            {
+              "name": "limit",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200
+              }
+            },
+            {
+              "name": "offset",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            {
+              "name": "filters",
+              "in": "query",
+              "required": false,
+              "description": "JSON text with exact values, such as {\"CHOPER\":\"LY\",\"CHFLTN\":\"001\"}. CHAORD is D for departures, A for arrivals. CHLOC1 is the other airport.",
+              "schema": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Shape seen in 3 recorded answer(s)",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": [
+                      "null",
+                      "object"
+                    ],
+                    "properties": {
+                      "help": {
+                        "type": [
+                          "null",
+                          "string"
+                        ]
+                      },
+                      "result": {
+                        "type": [
+                          "null",
+                          "object"
+                        ],
+                        "properties": {
+                          "_links": {
+                            "type": [
+                              "null",
+                              "object"
+                            ],
+                            "properties": {
+                              "next": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ]
+                              },
+                              "start": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "next",
+                              "start"
+                            ]
+                          },
+                          "fields": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": [
+                                "null",
+                                "object"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "type": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "type"
+                              ]
+                            }
+                          },
+                          "filters": {
+                            "type": [
+                              "null",
+                              "object"
+                            ],
+                            "properties": {
+                              "CHFLTN": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ]
+                              },
+                              "CHOPER": {
+                                "type": [
+                                  "null",
+                                  "string"
+                                ]
+                              }
+                            }
+                          },
+                          "include_total": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          },
+                          "limit": {
+                            "type": [
+                              "null",
+                              "number"
+                            ]
+                          },
+                          "records": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": [
+                                "null",
+                                "object"
+                              ],
+                              "properties": {
+                                "CHAORD": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHCINT": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHCKZN": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHFLTN": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHLOC1": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHLOC1CH": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHLOC1D": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHLOC1T": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHLOC1TH": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHLOCCT": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHOPER": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHOPERD": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHPTOL": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHRMINE": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHRMINH": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHSTOL": {
+                                  "type": [
+                                    "null",
+                                    "string"
+                                  ]
+                                },
+                                "CHTERM": {
+                                  "type": [
+                                    "null",
+                                    "number"
+                                  ]
+                                },
+                                "_id": {
+                                  "type": [
+                                    "null",
+                                    "number"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "CHAORD",
+                                "CHCINT",
+                                "CHCKZN",
+                                "CHFLTN",
+                                "CHLOC1",
+                                "CHLOC1CH",
+                                "CHLOC1D",
+                                "CHLOC1T",
+                                "CHLOC1TH",
+                                "CHLOCCT",
+                                "CHOPER",
+                                "CHOPERD",
+                                "CHPTOL",
+                                "CHRMINE",
+                                "CHRMINH",
+                                "CHSTOL",
+                                "CHTERM",
+                                "_id"
+                              ]
+                            }
+                          },
+                          "records_format": {
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "resource_id": {
+                            "type": [
+                              "null",
+                              "string"
+                            ]
+                          },
+                          "total": {
+                            "type": [
+                              "null",
+                              "number"
+                            ]
+                          },
+                          "total_estimation_threshold": {},
+                          "total_was_estimated": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "_links",
+                          "fields",
+                          "include_total",
+                          "limit",
+                          "records",
+                          "records_format",
+                          "resource_id",
+                          "total",
+                          "total_estimation_threshold",
+                          "total_was_estimated"
+                        ]
+                      },
+                      "success": {
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "help",
+                      "result",
+                      "success"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "skipped": {},
+  "warnings": [
+    "Data can be up to 15 minutes old. Show the source and the time it was read, and ask the traveller to confirm with the airline."
+  ]
+}

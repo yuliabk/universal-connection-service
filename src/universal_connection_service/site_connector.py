@@ -93,6 +93,8 @@ class SiteConnectorDraft(Model):
     version: str = Field(min_length=1)
     base_url: str = Field(alias="baseUrl")
     permission: SitePermission
+    # Only the client name that the site itself asks programs to send.
+    user_agent: str | None = Field(alias="userAgent", default=None, pattern=r"^[A-Za-z0-9][A-Za-z0-9._/\- ]{2,80}$")
     openapi: dict[str, Any]
     skipped: dict[str, int] = Field(default_factory=dict)
     warnings: tuple[str, ...] = ()
@@ -101,6 +103,13 @@ class SiteConnectorDraft(Model):
     @classmethod
     def public_https_origin(cls, value: str) -> str:
         return _origin(value)
+
+    @field_validator("user_agent")
+    @classmethod
+    def not_a_browser(cls, value: str | None) -> str | None:
+        if value and re.search(r"mozilla|chrome|safari|firefox|edge|opera|webkit|bot", value, re.IGNORECASE):
+            raise ValueError("the client name must not pretend to be a browser or a search engine")
+        return value
 
     @model_validator(mode="after")
     def reads_only(self):
@@ -229,6 +238,7 @@ def draft_from_har(
     version: str = "0.1.0",
     read_posts: tuple[str, ...] = (),
     templates: tuple[str, ...] = (),
+    user_agent: str | None = None,
 ) -> SiteConnectorDraft:
     """Reduce a browser recording to a reviewable draft. Makes no network call."""
     origin = _origin(base_url)
@@ -356,6 +366,7 @@ def draft_from_har(
         version=version,
         baseUrl=origin,
         permission=permission,
+        userAgent=user_agent,
         openapi={"openapi": "3.1.0", "info": {"title": name, "version": version}, "paths": paths},
         skipped=skipped,
         warnings=tuple(warnings),
@@ -468,7 +479,8 @@ class SiteConnector:
                 trust_env=False,
                 timeout=ctx.deadline_ms / 1000,
                 transport=self._transport,
-                headers={"Accept": "application/json"},
+                headers={"Accept": "application/json"}
+                | ({"User-Agent": self.draft.user_agent} if self.draft.user_agent else {}),
                 event_hooks={"response": [note_status]},
             )
 
@@ -492,6 +504,16 @@ class SiteConnector:
 def load_site_connector(path: str | Path, **options: Any) -> SiteConnector:
     """Load a reviewed draft in any application that uses UCS as a library."""
     return SiteConnector(SiteConnectorDraft.model_validate_json(Path(path).read_text(encoding="utf-8")), **options)
+
+
+def load_bundled_site_connector(service_id: str, **options: Any) -> SiteConnector:
+    """Load a draft that ships with UCS. It is still off until the application switches it on."""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9\-]{1,62}", service_id):
+        raise ValueError("unknown bundled site connector")
+    path = Path(__file__).parent / "site_drafts" / f"{service_id}.json"
+    if not path.is_file():
+        raise ValueError("unknown bundled site connector")
+    return load_site_connector(path, **options)
 
 
 async def check_site_registration(
@@ -554,6 +576,7 @@ def main(argv: list[str] | None = None) -> int:
     draft.add_argument("--permission", required=True, type=Path, help="JSON file with the site's permission")
     draft.add_argument("--read-post", action="append", default=[], metavar="PATH", help="a POST path that only searches")
     draft.add_argument("--template", action="append", default=[], metavar="PATH", help="such as /hotels/{city}")
+    draft.add_argument("--user-agent", help="client name, only when the site asks programs to send one")
     draft.add_argument("--out", required=True, type=Path)
     check = commands.add_parser("check", help="run one live search for every capability of a draft")
     check.add_argument("draft", type=Path)
@@ -572,6 +595,7 @@ def main(argv: list[str] | None = None) -> int:
                 permission=SitePermission.model_validate_json(args.permission.read_text(encoding="utf-8")),
                 read_posts=tuple(args.read_post),
                 templates=tuple(args.template),
+                user_agent=args.user_agent,
             )
             SiteConnector(result)  # a draft that does not compile is not written
             args.out.write_text(result.model_dump_json(by_alias=True, indent=2), encoding="utf-8")

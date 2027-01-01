@@ -56,6 +56,7 @@ UCS_SITE_CONNECTORS=shuttles ucs-site check shuttles.json --searches searches.js
 - `--read-post /path` allows a POST path that only searches. The operator is responsible for that claim.
 - Record two different searches. One sample cannot show which fields are always there.
 - Delete the recording afterwards. `*.har` is ignored by git.
+- `--user-agent` sends a client name, only when the site asks programs for one. Browser and search-engine names are refused.
 
 In an application:
 
@@ -83,6 +84,27 @@ A person still has to read the draft: a path word or a field name can itself be 
 | `SITE_RATE_LIMITED` | more than one call per second from this connector instance |
 
 Successful data is marked `evidence: observed`. The consuming application decides what it means and must not present it as verified.
+
+## Bundled connectors
+
+These ship with UCS and are off like any other:
+
+| Service id | What it reads | Permission |
+|---|---|---|
+| `tlv-flights` | Ben Gurion arrivals and departures, a few days around now, updated every 15 minutes | data.gov.il dataset `flydata`, license `other-open`. The site's home page shows how programs should call it |
+
+```python
+connector = load_bundled_site_connector("tlv-flights")
+await connector.execute("tlv-flights.board.read", {"query": {
+    "resource_id": "e83f763b-b7d7-479e-b172-ae981ddc6de5",
+    "limit": 20,
+    "filters": '{"CHOPER": "LY", "CHFLTN": "001"}',
+}}, context)
+```
+
+`CHSTOL` is the planned time and `CHPTOL` the updated one. The board has no prices or seats. Show the source and the time it was read.
+
+Each bundled permission has an end date, so that someone reads the site's terms again before it is renewed.
 
 ## Limits
 
