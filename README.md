@@ -38,6 +38,12 @@ Agents call tools through `/v1/agents/...`, either over REST or over the native
 MCP endpoint. Only `trusted` connectors are listed, and only when the agent's
 allowlist names the tool. See `docs/TOOL_CATALOG.md`.
 
+## Suppliers with only a website
+
+`ucs-site` turns a browser recording into a reviewed, search-only connector. It is
+off unless `UCS_SITE_CONNECTORS` names the service, and needs the site's
+permission. See `docs/SITE_CONNECTOR.md`.
+
 ## Security baseline
 
 - Raw credentials are never accepted by connector manifests or plans.

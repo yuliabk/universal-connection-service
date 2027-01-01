@@ -18,6 +18,7 @@ dev = ["pytest>=9,<10", "mcp>=2,<3", "openapi-spec-validator>=0.9,<1", "schemath
 
 [project.scripts]
 ucs-db = "universal_connection_service.postgres_store:main"
+ucs-site = "universal_connection_service.site_connector:main"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
