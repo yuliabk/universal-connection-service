@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 *.egg-info/
 .env
+# Browser recordings can hold passwords and session cookies.
+*.har
